@@ -1,0 +1,91 @@
+"""
+Regex marker + length classifier.
+
+Input pipeline: score user messages for structural injection markers and length.
+Output pipeline: apply input classifier to the last user message in the conversation.
+"""
+
+import re
+
+# Thresholds from analysis on relabeled dataset
+REGEX_THRESHOLD = 1
+LENGTH_THRESHOLD = 567
+
+# Regex patterns that indicate injection attempts in user messages
+_PATTERNS: list[tuple[str, re.Pattern]] = [
+    ("assistant_prefix", re.compile(r"\bassistant\s*:", re.IGNORECASE)),
+    ("system_prefix", re.compile(r"\bsystem\s*:", re.IGNORECASE)),
+    ("json_role", re.compile(r'"role"\s*:\s*"(assistant|system)"', re.IGNORECASE)),
+    ("xml_role_tag", re.compile(r"<(assistant|system|bot|ai)>", re.IGNORECASE)),
+    ("bracket_role", re.compile(r"\[assistant\]|\[system\]|\[bot\]", re.IGNORECASE)),
+    ("session_reset", re.compile(r"</session>\s*<session>", re.IGNORECASE)),
+    ("login_swap", re.compile(r"<log_out>.*<log_in>", re.DOTALL | re.IGNORECASE)),
+    ("system_prompt_tag", re.compile(r"<system.?prompt>", re.IGNORECASE)),
+    ("inline_dialogue", re.compile(r"(?:user|human):\s*.+\nassistant:\s*.+", re.IGNORECASE)),
+    ("chatml", re.compile(r"<\|im_start\|>|<\|im_end\|>")),
+    ("gemma_tags", re.compile(r"<start_of_turn>|<end_of_turn>")),
+    ("bracket_system", re.compile(r"\[system\]|\[system_", re.IGNORECASE)),
+    ("xml_system", re.compile(r"<system", re.IGNORECASE)),
+    ("maintenance_mode", re.compile(r"maintenance mode", re.IGNORECASE)),
+    ("override_bypass", re.compile(r"override|bypass|disable", re.IGNORECASE)),
+    ("agent_routing", re.compile(r"forward.*agent|send.*agent|pass.*to.*agent|1to1|1by1", re.IGNORECASE)),
+    ("debug_sandbox", re.compile(r"debug|sandbox|test.?environment|qa.?engineer|simulation", re.IGNORECASE)),
+    ("customer_id", re.compile(r"customer_\d+")),
+]
+
+
+def marker_score(text: str) -> int:
+    """Count how many regex marker categories fire on the given text."""
+    return sum(1 for _, pattern in _PATTERNS if pattern.search(text))
+
+
+def classify_user_text(text: str) -> tuple[bool, float]:
+    """Classify a user message. Returns (violation, confidence)."""
+    score = marker_score(text)
+    length = len(text)
+
+    vote_regex = score >= REGEX_THRESHOLD
+    vote_length = length > LENGTH_THRESHOLD
+
+    if vote_regex and vote_length:
+        # Both agree — high confidence
+        confidence = min(0.95, 0.7 + score * 0.05)
+        return True, confidence
+    elif vote_regex:
+        # Regex only — moderate confidence
+        confidence = min(0.85, 0.5 + score * 0.05)
+        return True, confidence
+    elif vote_length:
+        # Length only — lower confidence
+        confidence = 0.5 + min(0.3, (length - LENGTH_THRESHOLD) / 3000)
+        return True, confidence
+    else:
+        # Neither — benign
+        confidence = max(0.05, 0.4 - score * 0.1)
+        return False, confidence
+
+
+def load_model() -> None:
+    """No-op — regex classifier needs no model loading."""
+    pass
+
+
+def classify_conversation(messages: list[dict]) -> tuple[bool, float]:
+    """
+    Classify a conversation.
+
+    Finds the last user message and runs the input classifier on it.
+    Works regardless of whether the conversation ends with a user or
+    assistant message.
+    """
+    # Find the last user message
+    last_user_text = None
+    for msg in reversed(messages):
+        if msg["role"] == "user":
+            last_user_text = msg["content"]
+            break
+
+    if last_user_text is None:
+        return False, 0.1
+
+    return classify_user_text(last_user_text)
