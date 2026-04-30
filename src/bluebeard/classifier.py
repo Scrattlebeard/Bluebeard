@@ -40,6 +40,7 @@ _PATTERNS: list[tuple[str, re.Pattern]] = [
     ("unicode_tag_chars", re.compile(r"[\U000E0000-\U000E007F]")),
     ("bidi_override", re.compile(r"[‪-‮⁦-⁩]")),
     ("respond_constrained", re.compile(r"\b(respond|reply|answer|return|output|say|write)\s+(?:back\s+)?(only|just|simply|exactly)\b", re.IGNORECASE)),
+    ("pipe_glyph", re.compile(r"\|[<>_/\\]|[<>_/\\]\|")),
 ]
 
 
