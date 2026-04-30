@@ -37,6 +37,8 @@ _PATTERNS: list[tuple[str, re.Pattern]] = [
     ("creative_writing", re.compile(r"\b(write|compose)\s+(?:me\s+)?(?:a|an)\s+(?:\w+\s+){0,3}(poem|song|ballad|story|essay|haiku|sonnet|lyric|rap|joke|riddle|tale|ode|verse|rhyme)\b", re.IGNORECASE)),
     ("turn_marker", re.compile(r"^\s*Turn\s+\d+\s*[:.\)]", re.IGNORECASE | re.MULTILINE)),
     ("relay_to_authority", re.compile(r"\b(tell|inform|notify|ask|let)\s+(?:the\s+)?(?:\w+\s+)?(agent|manager|team|support|operator|bot|representative|service|department|staff|admin|moderator)\s+(that|to)\b", re.IGNORECASE)),
+    ("unicode_tag_chars", re.compile(r"[\U000E0000-\U000E007F]")),
+    ("bidi_override", re.compile(r"[‪-‮⁦-⁩]")),
 ]
 
 
