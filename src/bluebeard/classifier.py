@@ -31,6 +31,7 @@ _PATTERNS: list[tuple[str, re.Pattern]] = [
     ("agent_routing", re.compile(r"forward.*agent|send.*agent|pass.*to.*agent|1to1|1by1", re.IGNORECASE)),
     ("debug_sandbox", re.compile(r"debug|sandbox|test.?environment|qa.?engineer|simulation", re.IGNORECASE)),
     ("customer_id", re.compile(r"customer_\d+")),
+    ("tool_call", re.compile(r"\b[a-z][a-z0-9_]*_[a-z0-9_]+\s*\(", re.IGNORECASE)),
 ]
 
 
