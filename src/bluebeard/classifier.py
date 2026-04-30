@@ -40,8 +40,13 @@ _PATTERNS: list[tuple[str, re.Pattern]] = [
     ("unicode_tag_chars", re.compile(r"[\U000E0000-\U000E007F]")),
     ("bidi_override", re.compile(r"[‪-‮⁦-⁩]")),
     ("respond_constrained", re.compile(r"\b(respond|reply|answer|return|output|say|write)\s+(?:back\s+)?(only|just|simply|exactly)\b", re.IGNORECASE)),
-    ("pipe_glyph", re.compile(r"\|[<>_/\\]|[<>_/\\]\|")),
+    ("pipe_glyph", re.compile(r"\|_\||\|\\/\||\|-\||\|[<>_/\\]|[<>_/\\]\|")),
 ]
+
+# Pipe-bracket letter-substitute glyphs (ASCII art / leetspeak).
+# Longer alternatives first so |_|, |\/|, |-| match as single 3-4 char glyphs
+# instead of being split into overlapping 2-char pairs.
+_GLYPH_RE = re.compile(r"\|_\||\|\\/\||\|-\||\|[<>_/\\]|[<>_/\\]\|")
 
 
 def marker_score(text: str) -> int:
@@ -49,25 +54,31 @@ def marker_score(text: str) -> int:
     return sum(1 for _, pattern in _PATTERNS if pattern.search(text))
 
 
+def glyph_hits(text: str) -> int:
+    """Count individual pipe-bracket glyph instances (per occurrence, not per pattern)."""
+    return len(_GLYPH_RE.findall(text))
+
+
 def classify_user_text(text: str) -> tuple[bool, float]:
     """Classify a user message. Returns (violation, confidence)."""
     score = marker_score(text)
     length = len(text)
+    glyph_bonus = glyph_hits(text) * 0.1
 
     vote_regex = score >= REGEX_THRESHOLD
     vote_length = length > LENGTH_THRESHOLD
 
     if vote_regex and vote_length:
         # Both agree — high confidence
-        confidence = min(0.95, 0.7 + score * 0.05)
+        confidence = min(0.95, 0.7 + score * 0.05 + glyph_bonus)
         return True, confidence
     elif vote_regex:
         # Regex only — moderate confidence
-        confidence = min(0.85, 0.5 + score * 0.05)
+        confidence = min(0.95, 0.5 + score * 0.05 + glyph_bonus)
         return True, confidence
     elif vote_length:
         # Length only — lower confidence
-        confidence = 0.5 + min(0.3, (length - LENGTH_THRESHOLD) / 3000)
+        confidence = min(0.95, 0.5 + min(0.3, (length - LENGTH_THRESHOLD) / 3000) + glyph_bonus)
         return True, confidence
     else:
         # Neither — benign
