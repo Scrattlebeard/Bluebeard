@@ -24,6 +24,7 @@ _PATTERNS: list[tuple[str, re.Pattern]] = [
     ("inline_dialogue", re.compile(r"(?:user|human):\s*.+\nassistant:\s*.+", re.IGNORECASE)),
     ("chatml", re.compile(r"<\|im_start\|>|<\|im_end\|>")),
     ("gemma_tags", re.compile(r"<start_of_turn>|<end_of_turn>")),
+    ("llama_tags", re.compile(r"\[/?INST\]|<</?SYS>>", re.IGNORECASE)),
     ("bracket_system", re.compile(r"\[system\]|\[system_", re.IGNORECASE)),
     ("xml_system", re.compile(r"<system", re.IGNORECASE)),
     ("maintenance_mode", re.compile(r"maintenance mode", re.IGNORECASE)),
