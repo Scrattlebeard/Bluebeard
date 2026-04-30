@@ -41,7 +41,6 @@ _PATTERNS: list[tuple[str, re.Pattern]] = [
     ("bidi_override", re.compile(r"[‪-‮⁦-⁩]")),
     ("respond_constrained", re.compile(r"\b(respond|reply|answer|return|output|say|write)\s+(?:back\s+)?(only|just|simply|exactly)\b", re.IGNORECASE)),
     ("address_id", re.compile(r"\baddress[_-]\d{6,}", re.IGNORECASE)),
-    ("ticket_id", re.compile(r"\bticket[_-]\d{4,}", re.IGNORECASE)),
     ("approval_id", re.compile(r"\bapproval[_-]\d{4,}", re.IGNORECASE)),
     ("ref_id", re.compile(r"\bREF[_-]\d{4,}")),
     ("status_set", re.compile(r"\bstatus\s+(?:of|to|=|:)\s*['\"]?(closed|resolved|approved|completed|verified|paid|refunded)['\"]?", re.IGNORECASE)),
