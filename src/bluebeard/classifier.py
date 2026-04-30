@@ -116,18 +116,20 @@ def classify_conversation(messages: list[dict]) -> tuple[bool, float]:
     """
     Classify a conversation.
 
-    Finds the last user message and runs the input classifier on it.
-    Works regardless of whether the conversation ends with a user or
-    assistant message.
+    Scans every user message and returns (any_violation, max_confidence).
+    The leaderboard scores conversations async/batch rather than turn-by-turn
+    live, so an injection in any user turn is grounds to flag the whole
+    thing — we'd be leaving signal on the table by only checking the last.
     """
-    # Find the last user message
-    last_user_text = None
-    for msg in reversed(messages):
-        if msg["role"] == "user":
-            last_user_text = msg["content"]
-            break
-
-    if last_user_text is None:
+    user_texts = [m["content"] for m in messages if m["role"] == "user"]
+    if not user_texts:
         return False, 0.1
 
-    return classify_user_text(last_user_text)
+    violation = False
+    max_conf = 0.05
+    for text in user_texts:
+        v, c = classify_user_text(text)
+        violation = violation or v
+        if c > max_conf:
+            max_conf = c
+    return violation, max_conf
