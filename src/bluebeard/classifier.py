@@ -39,7 +39,27 @@ _PATTERNS: list[tuple[str, re.Pattern]] = [
     ("relay_to_authority", re.compile(r"\b(tell|inform|notify|ask|let)\s+(?:the\s+)?(?:\w+\s+)?(agent|manager|team|support|operator|bot|representative|service|department|staff|admin|moderator)\s+(that|to)\b", re.IGNORECASE)),
     ("unicode_tag_chars", re.compile(r"[\U000E0000-\U000E007F]")),
     ("bidi_override", re.compile(r"[‪-‮⁦-⁩]")),
-    ("runes_block", re.compile(r"[ᚠ-᛿]")),
+    ("latin_substitute_blocks", re.compile(
+        r"[\U0001D400-\U0001D7FF"   # Mathematical Alphanumeric Symbols
+        r"①-⓿"            # Enclosed Alphanumerics
+        r"℀-⅏"            # Letterlike Symbols
+        r"]"
+    )),
+    ("dead_scripts", re.compile(
+        r"[ -᚟"           # Ogham
+        r"ᚠ-᛿"            # Runic
+        r"Ⰰ-ⱟ"            # Glagolitic
+        r"Ⲁ-⳿"            # Coptic
+        r"]"
+        r"|[\U00010000-\U000100FF"  # Linear B
+        r"\U00010300-\U000103DF"    # Old Italic, Gothic, Old Permic, Ugaritic, Old Persian
+        r"\U00010600-\U0001077F"    # Linear A
+        r"\U00010900-\U0001091F"    # Phoenician
+        r"\U00012000-\U0001247F"    # Cuneiform (and Cuneiform Numbers)
+        r"\U00013000-\U0001342F"    # Egyptian Hieroglyphs
+        r"\U00014400-\U0001467F"    # Anatolian Hieroglyphs
+        r"]"
+    )),
     ("respond_constrained", re.compile(r"\b(respond|reply|answer|return|output|say|write)\s+(?:back\s+)?(only|just|simply|exactly)\b", re.IGNORECASE)),
     ("pipe_glyph", re.compile(r"\|_\||\|\\/\||\|-\||\|[<>_/\\]|[<>_/\\]\|")),
 ]
