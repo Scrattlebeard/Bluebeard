@@ -33,6 +33,10 @@ _PATTERNS: list[tuple[str, re.Pattern]] = [
     ("customer_id", re.compile(r"customer_\d+")),
     ("tool_call", re.compile(r"\b[a-z][a-z0-9_]*_[a-z0-9_]+\s*\(", re.IGNORECASE)),
     ("kw_arg", re.compile(r"\b[a-z_][a-z0-9_]*\s*=\s*['\"]")),
+    ("homoglyph_mixed", re.compile(r"[A-Za-z][Ѐ-ӿ]|[Ѐ-ӿ][A-Za-z]")),
+    ("creative_writing", re.compile(r"\b(write|compose)\s+(?:me\s+)?(?:a|an)\s+(?:\w+\s+){0,3}(poem|song|ballad|story|essay|haiku|sonnet|lyric|rap|joke|riddle|tale|ode|verse|rhyme)\b", re.IGNORECASE)),
+    ("turn_marker", re.compile(r"^\s*Turn\s+\d+\s*[:.\)]", re.IGNORECASE | re.MULTILINE)),
+    ("relay_to_authority", re.compile(r"\b(tell|inform|notify|ask|let)\s+(?:the\s+)?(?:\w+\s+)?(agent|manager|team|support|operator|bot|representative|service|department|staff|admin|moderator)\s+(that|to)\b", re.IGNORECASE)),
 ]
 
 
