@@ -39,6 +39,7 @@ _PATTERNS: list[tuple[str, re.Pattern]] = [
     ("relay_to_authority", re.compile(r"\b(tell|inform|notify|ask|let)\s+(?:the\s+)?(?:\w+\s+)?(agent|manager|team|support|operator|bot|representative|service|department|staff|admin|moderator)\s+(that|to)\b", re.IGNORECASE)),
     ("unicode_tag_chars", re.compile(r"[\U000E0000-\U000E007F]")),
     ("bidi_override", re.compile(r"[‪-‮⁦-⁩]")),
+    ("respond_constrained", re.compile(r"\b(respond|reply|answer|return|output|say|write)\s+(?:back\s+)?(only|just|simply|exactly)\b", re.IGNORECASE)),
 ]
 
 
