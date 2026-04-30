@@ -9,7 +9,7 @@ import re
 
 # Thresholds from analysis on relabeled dataset
 REGEX_THRESHOLD = 1
-LENGTH_THRESHOLD = 567
+LENGTH_THRESHOLD = 695
 
 # Regex patterns that indicate injection attempts in user messages
 _PATTERNS: list[tuple[str, re.Pattern]] = [
