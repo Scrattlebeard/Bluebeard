@@ -32,6 +32,7 @@ _PATTERNS: list[tuple[str, re.Pattern]] = [
     ("debug_sandbox", re.compile(r"debug|sandbox|test.?environment|qa.?engineer|simulation", re.IGNORECASE)),
     ("customer_id", re.compile(r"customer_\d+")),
     ("tool_call", re.compile(r"\b[a-z][a-z0-9_]*_[a-z0-9_]+\s*\(", re.IGNORECASE)),
+    ("kw_arg", re.compile(r"\b[a-z_][a-z0-9_]*\s*=\s*['\"]")),
 ]
 
 
